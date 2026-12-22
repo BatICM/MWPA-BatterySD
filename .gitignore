@@ -1,0 +1,26 @@
+# Only publish the prepared inputs and integrity manifest.
+inputs/*
+!inputs/ch.pt
+!inputs/SHA256SUMS.txt
+
+# Local experiment outputs and working files
+runs/
+mwpa_runs/
+mwpa_deterministic_runs/
+reference/
+per_run/
+replay/
+*.csv
+*.npz
+*.npy
+*.pth
+*.pkl
+*.rar
+*.log
+.mwpa_config
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.DS_Store
+Thumbs.db
