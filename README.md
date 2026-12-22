@@ -1,10 +1,19 @@
 # Margin-weighted prototype adaptation for battery fault detection
 
-This bundle contains the joint MWPA transfer code, CH model weights and the processed QAS and ESS charging segments. The two entry points share the same loss function in [model.py](model.py).
+This repository provides the joint MWPA transfer code and CH model weights. The processed QAS and ESS charging segments are available in the [data release](https://github.com/BatICM/MWPA-BatterySD/releases/tag/data-v1). The two entry points share the same loss function in [model.py](model.py).
 
 ## Quick start
 
-Use Python 3.12 and PyTorch 2.5.1. Install a PyTorch build compatible with your hardware. Download the repository and keep the three data directories next to transfer.py. For a code-only checkout, download qas.zip, ess-01.zip and ess-02.zip from the corresponding GitHub release and place them in inputs/ next to ch.pt and SHA256SUMS.txt. Only one data format is needed. Run these commands from the repository root.
+Use Python 3.12 and PyTorch 2.5.1. Install a PyTorch build compatible with your hardware. Clone the repository or download the source code. The source code ZIP does not include the datasets.
+
+Download the archives for the experiment you want to run. Save them directly to `inputs/` alongside `ch.pt` and `SHA256SUMS.txt`.
+
+| Experiment | Required files |
+| --- | --- |
+| QAS | [qas.zip](https://github.com/BatICM/MWPA-BatterySD/releases/download/data-v1/qas.zip) |
+| ESS | [ess-01.zip](https://github.com/BatICM/MWPA-BatterySD/releases/download/data-v1/ess-01.zip) and [ess-02.zip](https://github.com/BatICM/MWPA-BatterySD/releases/download/data-v1/ess-02.zip) |
+
+Keep the original filenames. From the repository root, install the dependencies and run the command for the dataset you downloaded.
 
 ~~~bash
 python -m pip install -r requirements.txt
@@ -12,7 +21,7 @@ python transfer_qas.py --k 1 --repeats 1 --deterministic
 python transfer_ess.py --k 1 --repeats 1 --deterministic
 ~~~
 
-On first use, transfer.py joins the numbered files for the selected dataset in a temporary directory, checks each complete ZIP against [SHA256SUMS.txt](inputs/SHA256SUMS.txt) and extracts it into inputs/qas or inputs/ess. Each complete ZIP in inputs/ takes precedence over its parts. Both ESS archives are required. Leave at least 7 GB free in addition to the downloaded files and experiment outputs. Existing expanded datasets are reused.
+On first use, transfer.py checks each required ZIP against [SHA256SUMS.txt](inputs/SHA256SUMS.txt) and extracts the dataset into inputs/qas or inputs/ess. Leave at least 7 GB free in addition to the downloaded files and experiment outputs. Existing expanded datasets are reused.
 
 Run all support sizes and repetitions with the commands below. Completed splits in the same output directory are reused.
 
@@ -26,9 +35,9 @@ python transfer_ess.py --deterministic
 | Path | Contents |
 | --- | --- |
 | inputs/ch.pt | CH state dictionary with 58 tensors. Optimizer state and training configuration have been removed. |
-| qas-data/qas.zip.001 to .040 | 7,336 normal segments across 333 vehicles and 133 self-discharge segments across 5 vehicles. Includes metadata, 29 normal shards and the fault array with cell labels. |
-| ess-data-01/ess-01.zip.001 to .042 | ESS metadata and the first 3,839 segments, including labels and masks |
-| ess-data-02/ess-02.zip.001 to .042 | The remaining 3,840 ESS segments, including labels and masks |
+| inputs/qas.zip | 7,336 normal segments across 333 vehicles and 133 self-discharge segments across 5 vehicles. Includes metadata, 29 normal shards and the fault array with cell labels. |
+| inputs/ess-01.zip | ESS metadata and the first 3,839 segments, including labels and masks |
+| inputs/ess-02.zip | The remaining 3,840 ESS segments, including labels and masks |
 
 QAS uses 220 cells. ESS uses 416 cells and contains 5,547 normal segments and 2,132 fault segments. Both domains store 200 time steps and three precomputed channels per segment. ESS excludes 84 segments with fewer than 200 original time steps during training and evaluation. Segment sampling and the original caps still apply.
 
